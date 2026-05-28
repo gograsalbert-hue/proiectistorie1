@@ -1,0 +1,994 @@
+# Bismarcks Dilemma — Mobile Version
+
+Salvează tot codul de mai jos într-un fișier numit `index.html`.
+
+```html
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bismarcks Dilemma</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:'Inter',sans-serif;
+background:#0c0c0c;
+color:white;
+overflow-x:hidden;
+}
+
+body::before{
+content:"";
+position:fixed;
+inset:0;
+background:
+linear-gradient(rgba(0,0,0,0.82),rgba(0,0,0,0.92)),
+url('https://upload.wikimedia.org/wikipedia/commons/1/1c/Berlin_unter_den_Linden_1900.jpg');
+background-size:cover;
+background-position:center;
+z-index:-1;
+}
+
+.container{
+max-width:1300px;
+margin:auto;
+padding:14px;
+}
+
+.header{
+text-align:center;
+padding:20px 10px;
+}
+
+.header h1{
+font-family:'Cinzel',serif;
+font-size:58px;
+color:#e0b84f;
+margin-bottom:10px;
+text-shadow:0 0 20px rgba(224,184,79,0.3);
+}
+
+.header p{
+color:#d0d0d0;
+font-size:17px;
+line-height:1.6;
+max-width:850px;
+margin:auto;
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:12px;
+margin-top:20px;
+margin-bottom:20px;
+}
+
+.stat{
+background:rgba(0,0,0,0.72);
+border:1px solid rgba(255,215,0,0.15);
+padding:18px;
+border-radius:18px;
+text-align:center;
+backdrop-filter:blur(5px);
+}
+
+.stat h3{
+font-size:13px;
+color:#c8c8c8;
+margin-bottom:10px;
+}
+
+.stat span{
+font-size:32px;
+font-weight:700;
+color:#f0c14f;
+}
+
+.layout{
+display:grid;
+grid-template-columns:2fr 1fr;
+gap:18px;
+}
+
+.mainCard{
+background:rgba(0,0,0,0.75);
+border-radius:26px;
+overflow:hidden;
+border:1px solid rgba(255,215,0,0.2);
+}
+
+.mainCard img{
+width:100%;
+height:380px;
+object-fit:cover;
+}
+
+.content{
+padding:28px;
+}
+
+#eventTitle{
+font-family:'Cinzel',serif;
+font-size:42px;
+margin-bottom:18px;
+color:#f0c14f;
+}
+
+#eventText{
+font-size:18px;
+line-height:1.9;
+color:#e4e4e4;
+}
+
+#choices{
+margin-top:30px;
+display:grid;
+gap:14px;
+}
+
+.choiceBtn{
+padding:18px;
+border:none;
+border-radius:16px;
+font-size:17px;
+font-weight:600;
+cursor:pointer;
+background:linear-gradient(45deg,#876015,#d4a937);
+color:white;
+transition:0.25s;
+}
+
+.choiceBtn:hover{
+transform:translateY(-2px);
+box-shadow:0 0 20px rgba(255,215,0,0.3);
+}
+
+.sidebar{
+display:grid;
+gap:18px;
+}
+
+.panel{
+background:rgba(0,0,0,0.72);
+padding:22px;
+border-radius:22px;
+border:1px solid rgba(255,215,0,0.15);
+}
+
+.panel h2{
+font-family:'Cinzel',serif;
+font-size:26px;
+margin-bottom:18px;
+color:#f0c14f;
+}
+
+.infoLine{
+display:flex;
+justify-content:space-between;
+padding:10px 0;
+border-bottom:1px solid rgba(255,255,255,0.08);
+}
+
+.log{
+max-height:320px;
+overflow:auto;
+line-height:1.7;
+}
+
+.logEntry{
+padding-bottom:12px;
+margin-bottom:12px;
+border-bottom:1px solid rgba(255,255,255,0.08);
+}
+
+.law{
+padding:12px;
+background:rgba(255,215,0,0.08);
+border-radius:12px;
+margin-bottom:10px;
+}
+
+.endScreen{
+padding:50px 30px;
+text-align:center;
+}
+
+.endScreen h1{
+font-family:'Cinzel',serif;
+font-size:56px;
+margin-bottom:20px;
+color:#f0c14f;
+}
+
+.endScreen p{
+font-size:19px;
+line-height:1.8;
+color:#e5e5e5;
+margin-bottom:20px;
+}
+
+.restart{
+padding:18px 30px;
+font-size:18px;
+border:none;
+border-radius:16px;
+background:linear-gradient(45deg,#876015,#d4a937);
+color:white;
+cursor:pointer;
+}
+
+@media(max-width:1000px){
+
+.layout{
+grid-template-columns:1fr;
+}
+
+}
+
+@media(max-width:700px){
+
+.header h1{
+font-size:42px;
+}
+
+.stats{
+grid-template-columns:1fr 1fr;
+}
+
+.mainCard img{
+height:240px;
+}
+
+#eventTitle{
+font-size:32px;
+}
+
+#eventText{
+font-size:16px;
+}
+
+.choiceBtn{
+font-size:16px;
+padding:16px;
+}
+
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="header">
+<h1>Bismarcks Dilemma</h1>
+<p>
+Du regierst das Deutsche Kaiserreich als Otto von Bismarck.
+Zwischen Revolution, Wirtschaftskrisen, politischen Konflikten und internationalen Spannungen musst du entscheiden, wie die Zukunft Deutschlands aussehen wird.
+</p>
+</div>
+
+<div class="stats">
+
+<div class="stat">
+<h3>👷 Arbeiter</h3>
+<span id="arbeiter">50</span>
+</div>
+
+<div class="stat">
+<h3>👑 Kaiser</h3>
+<span id="kaiser">60</span>
+</div>
+
+<div class="stat">
+<h3>🏭 Wirtschaft</h3>
+<span id="wirtschaft">55</span>
+</div>
+
+<div class="stat">
+<h3>⚔ Militär</h3>
+<span id="militaer">60</span>
+</div>
+
+<div class="stat">
+<h3>💰 Geld</h3>
+<span id="geld">1200</span>
+</div>
+
+<div class="stat">
+<h3>⚠ Revolution</h3>
+<span id="revolution">20</span>
+</div>
+
+</div>
+
+<div class="layout">
+
+<div class="mainCard" id="mainCard">
+
+<img id="eventImage" src="">
+
+<div class="content">
+
+<h1 id="eventTitle"></h1>
+<p id="eventText"></p>
+
+<div id="choices"></div>
+
+</div>
+</div>
+
+<div class="sidebar">
+
+<div class="panel">
+<h2>Reichsdaten</h2>
+
+<div class="infoLine">
+<span>Jahr</span>
+<span id="jahr">1878</span>
+</div>
+
+<div class="infoLine">
+<span>Inflation</span>
+<span id="inflation">5%</span>
+</div>
+
+<div class="infoLine">
+<span>Außenpolitik</span>
+<span id="aussenpolitik">50</span>
+</div>
+
+<div class="infoLine">
+<span>Arbeitslosigkeit</span>
+<span id="arbeitslosigkeit">10%</span>
+</div>
+
+</div>
+
+<div class="panel">
+<h2>Gesetze</h2>
+<div id="laws"></div>
+</div>
+
+<div class="panel">
+<h2>Chronik</h2>
+<div class="log" id="log"></div>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const state={
+
+jahr:1878,
+arbeiter:50,
+kaiser:60,
+wirtschaft:55,
+militaer:60,
+geld:1200,
+revolution:20,
+inflation:5,
+aussenpolitik:50,
+arbeitslosigkeit:10,
+gesetze:[]
+
+};
+
+const events=[
+
+{
+
+title:'Attentat auf Kaiser Wilhelm I',
+
+image:'https://upload.wikimedia.org/wikipedia/commons/8/8a/Anton_von_Werner_-_Proklamation_des_Deutschen_Kaiserreiches.jpg',
+
+text:'Ein Attentäter greift Kaiser Wilhelm I an. Konservative Parteien fordern drastische Maßnahmen gegen Sozialisten und Arbeiterbewegungen. Die Bevölkerung ist schockiert.',
+
+choices:[
+
+{
+text:'Sozialisten verfolgen',
+effect(){
+state.kaiser+=15;
+state.revolution+=15;
+state.arbeiter-=12;
+addLaw('Anti-Sozialistengesetz');
+log('Sozialistische Zeitungen und Organisationen werden verboten.');
+}
+},
+
+{
+text:'Die Lage beruhigen',
+effect(){
+state.arbeiter+=6;
+state.kaiser-=5;
+log('Du versuchst, politische Spannungen zu reduzieren.');
+}
+},
+
+{
+text:'Notstand ausrufen',
+effect(){
+state.kaiser+=18;
+state.militaer+=8;
+state.revolution+=20;
+log('Soldaten kontrollieren die Straßen Berlins.');
+}
+}
+
+]
+
+},
+
+{
+
+title:'Großer Arbeiterstreik im Ruhrgebiet',
+
+image:'https://upload.wikimedia.org/wikipedia/commons/8/84/Bundesarchiv_Bild_183-R12707%2C_Berlin%2C_Streikende_Arbeiter.jpg',
+
+text:'Die Schwerindustrie des Ruhrgebiets steht still. Tausende Arbeiter fordern höhere Löhne, kürzere Arbeitszeiten und bessere Sicherheit in den Fabriken.',
+
+choices:[
+
+{
+text:'Polizei schicken',
+effect(){
+state.arbeiter-=18;
+state.kaiser+=10;
+state.revolution+=14;
+log('Die Polizei löst die Proteste mit Gewalt auf.');
+}
+},
+
+{
+text:'Löhne erhöhen',
+effect(){
+state.arbeiter+=18;
+state.geld-=250;
+state.wirtschaft-=5;
+log('Die Regierung akzeptiert höhere Löhne.');
+}
+},
+
+{
+text:'Mit Gewerkschaften verhandeln',
+effect(){
+state.arbeiter+=10;
+state.kaiser-=5;
+state.revolution-=5;
+log('Vertreter der Arbeiter treffen Minister der Regierung.');
+}
+}
+
+]
+
+},
+
+{
+
+title:'Der Kulturkampf',
+
+image:'https://upload.wikimedia.org/wikipedia/commons/e/e5/Bundesarchiv_Bild_146-1972-062-59%2C_Otto_von_Bismarck.jpg',
+
+text:'Katholische Gruppen kritisieren den Einfluss Preußens. Liberale Parteien verlangen stärkere Kontrolle über die Kirche.',
+
+choices:[
+
+{
+text:'Kirche einschränken',
+effect(){
+state.kaiser+=10;
+state.revolution+=10;
+addLaw('Kirchengesetze');
+log('Neue Gesetze begrenzen den Einfluss der Kirche.');
+}
+},
+
+{
+text:'Kompromiss suchen',
+effect(){
+state.arbeiter+=5;
+state.revolution-=4;
+log('Die Spannungen zwischen Staat und Kirche sinken.');
+}
+},
+
+{
+text:'Katholiken unterstützen',
+effect(){
+state.kaiser-=8;
+state.arbeiter+=3;
+log('Katholische Gruppen unterstützen deine Politik.');
+}
+}
+
+]
+
+},
+
+{
+
+title:'Wirtschaftskrise',
+
+image:'https://upload.wikimedia.org/wikipedia/commons/0/0c/Boerse.jpg',
+
+text:'Banken warnen vor einer schweren Krise. Fabriken schließen und die Arbeitslosigkeit steigt im ganzen Reich.',
+
+choices:[
+
+{
+text:'Steuern erhöhen',
+effect(){
+state.geld+=300;
+state.arbeiter-=10;
+log('Die Staatskasse wird stabilisiert.');
+}
+},
+
+{
+text:'Sozialhilfe einführen',
+effect(){
+state.arbeiter+=15;
+state.geld-=280;
+addLaw('Sozialhilfe');
+log('Arbeitslose Familien erhalten Unterstützung.');
+}
+},
+
+{
+text:'Nichts tun',
+effect(){
+state.wirtschaft-=15;
+state.revolution+=15;
+log('Die Wirtschaftskrise verschlimmert sich.');
+}
+}
+
+]
+
+},
+
+{
+
+title:'Spannungen mit Frankreich',
+
+image:'https://upload.wikimedia.org/wikipedia/commons/5/50/Prussian_infantry_attack_at_Gravelotte.jpg',
+
+text:'Frankreich kritisiert Deutschland offen. Generäle fordern eine aggressive Antwort des Reiches.',
+
+choices:[
+
+{
+text:'Militär stärken',
+effect(){
+state.militaer+=20;
+state.geld-=350;
+state.aussenpolitik-=15;
+log('Neue Waffen und Soldaten stärken die Armee.');
+}
+},
+
+{
+text:'Diplomatische Gespräche',
+effect(){
+state.aussenpolitik+=15;
+log('Deutschland sucht eine friedliche Lösung.');
+}
+},
+
+{
+text:'Frankreich bedrohen',
+effect(){
+state.militaer+=10;
+state.revolution+=5;
+state.aussenpolitik-=20;
+log('Europa betrachtet Deutschland mit Misstrauen.');
+}
+}
+
+]
+
+},
+
+{
+
+title:'Krankenversicherung',
+
+image:'https://upload.wikimedia.org/wikipedia/commons/7/7d/Bundesarchiv_Bild_183-R12317%2C_Krankenhaus.jpg',
+
+text:'Arbeiter fordern soziale Sicherheit. Deine Minister schlagen eine staatliche Krankenversicherung vor.',
+
+choices:[
+
+{
+text:'Die Reform einführen',
+effect(){
+state.arbeiter+=20;
+state.geld-=300;
+state.revolution-=10;
+addLaw('Krankenversicherung');
+log('Die Arbeiter unterstützen die Regierung stärker.');
+}
+},
+
+{
+text:'Die Reform ablehnen',
+effect(){
+state.arbeiter-=15;
+state.revolution+=12;
+log('Viele Arbeiter fühlen sich verraten.');
+}
+},
+
+{
+text:'Teilweise Reform',
+effect(){
+state.arbeiter+=8;
+state.geld-=120;
+log('Die Reform bleibt begrenzt.');
+}
+}
+
+]
+
+},
+
+{
+
+title:'Koloniale Expansion',
+
+image:'https://upload.wikimedia.org/wikipedia/commons/e/e1/Deutsch-Ostafrika.jpg',
+
+text:'Nationalisten verlangen neue Kolonien in Afrika. Unternehmer hoffen auf neue Rohstoffe und Märkte.',
+
+choices:[
+
+{
+text:'Kolonien gründen',
+effect(){
+state.wirtschaft+=12;
+state.geld-=200;
+state.aussenpolitik-=10;
+log('Deutschland beginnt mit kolonialer Expansion.');
+}
+},
+
+{
+text:'Neutral bleiben',
+effect(){
+state.aussenpolitik+=5;
+log('Das Reich vermeidet Konflikte mit anderen Mächten.');
+}
+},
+
+{
+text:'Große Flotte bauen',
+effect(){
+state.militaer+=18;
+state.geld-=350;
+log('Die Marine des Reiches wird massiv ausgebaut.');
+}
+}
+
+]
+
+},
+
+{
+
+title:'Radikale Zeitungen',
+
+image:'https://upload.wikimedia.org/wikipedia/commons/4/43/Bundesarchiv_Bild_183-H28767%2C_Zeitungsverkäufer.jpg',
+
+text:'Radikale Zeitungen verbreiten revolutionäre Ideen in deutschen Städten.',
+
+choices:[
+
+{
+text:'Presse zensieren',
+effect(){
+state.kaiser+=10;
+state.revolution+=10;
+log('Die Pressefreiheit wird eingeschränkt.');
+}
+},
+
+{
+text:'Freiheit erlauben',
+effect(){
+state.arbeiter+=8;
+state.kaiser-=6;
+log('Die Presse bleibt unabhängig.');
+}
+},
+
+{
+text:'Staatliche Propaganda finanzieren',
+effect(){
+state.geld-=120;
+state.kaiser+=8;
+log('Patriotische Zeitungen unterstützen die Regierung.');
+}
+}
+
+]
+
+}
+
+];
+
+let currentEvent=0;
+
+function updateStats(){
+
+arbeiter.textContent=state.arbeiter;
+kaiser.textContent=state.kaiser;
+wirtschaft.textContent=state.wirtschaft;
+militaer.textContent=state.militaer;
+geld.textContent=state.geld;
+revolution.textContent=state.revolution;
+jahr.textContent=state.jahr;
+inflation.textContent=state.inflation+'%';
+aussenpolitik.textContent=state.aussenpolitik;
+arbeitslosigkeit.textContent=state.arbeitslosigkeit+'%';
+
+}
+
+function log(text){
+
+const div=document.createElement('div');
+div.className='logEntry';
+div.textContent=text;
+document.getElementById('log').prepend(div);
+
+}
+
+function addLaw(name){
+
+state.gesetze.push(name);
+renderLaws();
+
+}
+
+function renderLaws(){
+
+const laws=document.getElementById('laws');
+laws.innerHTML='';
+
+state.gesetze.forEach(law=>{
+
+laws.innerHTML+=`<div class="law">${law}</div>`;
+
+});
+
+}
+
+function showEvent(){
+
+const event=events[currentEvent];
+
+if(!event){
+ending();
+return;
+}
+
+eventImage.src=event.image;
+eventTitle.textContent=event.title;
+eventText.textContent=event.text;
+
+choices.innerHTML='';
+
+event.choices.forEach(choice=>{
+
+const btn=document.createElement('button');
+btn.className='choiceBtn';
+btn.textContent=choice.text;
+
+btn.onclick=()=>{
+choice.effect();
+nextEvent();
+};
+
+choices.appendChild(btn);
+
+});
+
+updateStats();
+
+}
+
+function normalize(){
+
+for(let key in state){
+
+if(typeof state[key]==='number'){
+
+if(key!=='geld' && key!=='jahr'){
+
+if(state[key]>100){
+state[key]=100;
+}
+
+}
+
+if(state[key]<0){
+state[key]=0;
+}
+
+}
+
+}
+
+}
+
+function randomEffects(){
+
+const x=Math.random();
+
+if(x<0.25){
+state.inflation+=2;
+log('Die Preise im Reich steigen.');
+}
+
+else if(x<0.5){
+state.wirtschaft+=5;
+state.geld+=100;
+log('Neue Fabriken erhöhen die Produktion.');
+}
+
+else if(x<0.75){
+state.revolution+=5;
+log('Radikale Gruppen verbreiten Propaganda.');
+}
+
+else{
+state.arbeiter+=3;
+log('Eine gute Ernte verbessert die Stimmung im Reich.');
+}
+
+}
+
+function gameOver(title,text){
+
+mainCard.innerHTML=`
+<div class="endScreen">
+<h1>${title}</h1>
+<p>${text}</p>
+<button class="restart" onclick="location.reload()">Neues Spiel</button>
+</div>
+`;
+
+}
+
+function checkGameOver(){
+
+if(state.revolution>=100){
+
+gameOver(
+'Die Revolution',
+'Arbeiter und Revolutionäre stürzen das Deutsche Reich. Das Kaiserreich bricht zusammen.'
+);
+
+return true;
+
+}
+
+if(state.kaiser<=0){
+
+gameOver(
+'Sturz des Kaisers',
+'Der Kaiser verliert jede Unterstützung und muss abdanken.'
+);
+
+return true;
+
+}
+
+if(state.geld<=0){
+
+gameOver(
+'Staatsbankrott',
+'Die Wirtschaft kollabiert und das Reich kann seine Schulden nicht mehr bezahlen.'
+);
+
+return true;
+
+}
+
+return false;
+
+}
+
+function nextEvent(){
+
+currentEvent++;
+state.jahr++;
+
+randomEffects();
+normalize();
+updateStats();
+
+if(checkGameOver()) return;
+
+showEvent();
+
+}
+
+function ending(){
+
+let title='';
+let text='';
+
+if(state.kaiser>=80){
+
+title='Der Eiserne Kanzler';
+text='Du regierst Deutschland mit harter Hand und sicherst die Macht des Kaiserreiches.';
+
+}
+
+else if(state.arbeiter>=80){
+
+title='Der Sozialreformer';
+text='Deine Reformen verbessern das Leben der Arbeiter und stabilisieren das Reich langfristig.';
+
+}
+
+else{
+
+title='Der Vermittler';
+text='Du hältst Deutschland zwischen Revolution und Ordnung zusammen.';
+
+}
+
+mainCard.innerHTML=`
+<div class="endScreen">
+<h1>${title}</h1>
+<p>${text}</p>
+<p>
+Historisch führte Bismarck Krankenversicherung, Unfallversicherung und Altersversicherung ein und versuchte damit, die Arbeiterbewegung zu kontrollieren.
+</p>
+<button class="restart" onclick="location.reload()">Neues Spiel</button>
+</div>
+`;
+
+}
+
+showEvent();
+
+</script>
+
+</body>
+</html>
+```
+
+După ce îl salvezi:
+
+1. intră pe Netlify Drop
+2. trage fișierul `index.html`
+3. primești link instant
+4. faci QR code pentru proiect
+
+Jocul este:
+
+* optimizat pentru telefon
+* responsive
+* mai lung
+* cu imagini istorice reale
+* cu sistem de statistici
+* cu mai multe endings
+* potrivit pentru prezentare/proiect
